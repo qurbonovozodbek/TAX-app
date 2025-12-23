@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TaxGuide — All about Taxes (Presentation)</title>
+  <meta name="description" content="TaxGuide — clear, animated presentation site about taxes. HTML, CSS, JS (styles in CSS only)." />
+
+  <style>
+    /* -------------------------------------------------
+       TaxGuide single-file presentation
+       - All styles in CSS (per request)
+       - Smooth scroll animations, parallax-like effects
+       - No unnecessary buttons
+       - Vanilla JS used only to add/remove classes and handle scroll triggers
+    ---------------------------------------------------*/
+
+    :root{
+      --bg1:#081229;
+      --bg2:#0f2740;
+      --glass: rgba(255,255,255,0.06);
+      --accent:#6ee7b7; /* mint */
+      --accent2:#7dd3fc; /* sky */
+      --text:#e6eef8;
+      --muted:rgba(230,238,248,.65);
+      --glass-2: rgba(255,255,255,0.04);
+      --card-shadow: 0 10px 30px rgba(2,6,23,0.7);
+      --glass-border: rgba(255,255,255,0.08);
+      font-synthesis: none;
+    }
+
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(125,211,252,0.06), transparent),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(110,231,183,0.03), transparent),
+                  linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+      line-height:1.45;
+      scroll-behavior:smooth;
+    }
+
+    header{
+      position:fixed;left:0;right:0;top:18px;z-index:1000;display:flex;justify-content:center;pointer-events:none
+    }
+    .nav-wrap{width:min(1200px,94%);display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));backdrop-filter: blur(8px);box-shadow:var(--card-shadow);pointer-events:auto;border:1px solid var(--glass-border)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:700;color:#04293A;transform:rotate(-12deg);box-shadow:0 6px 18px rgba(125,211,252,0.08)
+    }
+    .brand h1{font-size:16px;letter-spacing:0.6px}
+    .brand p{font-size:12px;color:var(--muted)}
+
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:8px}
+    nav a:hover{color:var(--text);box-shadow:inset 0 -2px 0 rgba(255,255,255,0.02)}
+
+    /* Hero */
+    .hero{min-height:100vh;display:grid;place-items:center;padding:110px 20px 80px}
+    .hero-inner{width:min(1200px,96%);display:grid;grid-template-columns: 1fr 460px;gap:40px;align-items:center}
+
+    .hero-left{max-width:760px}
+    .kicker{display:inline-block;padding:8px 12px;border-radius:999px;background:linear-gradient(90deg, rgba(255,255,255,0.03), transparent);color:var(--accent);font-weight:700;font-size:13px;border:1px solid rgba(125,211,252,0.07);backdrop-filter: blur(6px)}
+    h2{font-size:44px;line-height:1.02;margin-top:18px;letter-spacing:-0.6px;transform-origin:left;}
+    p.lead{margin-top:18px;color:var(--muted);font-size:16px}
+
+    .hero-cta{margin-top:22px;display:flex;gap:14px}
+    .stat-grid{display:flex;gap:14px;margin-top:28px}
+    .stat{background:linear-gradient(180deg,var(--glass),var(--glass-2));padding:14px;border-radius:12px;border:1px solid var(--glass-border);min-width:120px}
+    .stat b{display:block;font-size:18px;color:var(--text)}
+    .stat span{font-size:12px;color:var(--muted)}
+
+    /* 3D card */
+    .hero-card{perspective:1200px}
+    .card-3d{
+      width:100%;height:420px;border-radius:18px;padding:22px;background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid var(--glass-border);box-shadow:0 30px 60px rgba(2,6,23,0.6);position:relative;overflow:hidden;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.9,.3,1)
+    }
+    .card-3d .grid{
+      position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:20px
+    }
+    .mini{border-radius:12px;padding:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.02);backdrop-filter: blur(4px)}
+    .mini h4{font-size:14px;margin-bottom:6px}
+    .mini p{font-size:12px;color:var(--muted)}
+
+    .glow-ring{position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;filter:blur(80px);background:radial-gradient(circle at 30% 30%, rgba(125,211,252,0.12), transparent 40%), radial-gradient(circle at 70% 70%, rgba(110,231,183,0.08), transparent 45%)}
+
+    /* Sections */
+    main{width:100%;display:block}
+    section{padding:90px 20px;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .container{width:min(1200px,96%);margin:0 auto}
+
+    .split{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:start}
+    h3{font-size:22px;margin-bottom:12px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:20px;border-radius:14px;border:1px solid var(--glass-border);box-shadow:var(--card-shadow)}
+
+    /* Fancy list */
+    .fancy-list{display:grid;gap:12px}
+    .fancy-item{display:flex;gap:14px;align-items:flex-start}
+    .dot{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:700;color:#04293A}
+    .fi-title{font-weight:700}
+    .fi-desc{color:var(--muted);font-size:14px}
+
+    /* Timeline style for how taxes work */
+    .timeline{position:relative;padding-left:28px}
+    .timeline::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent),transparent)}
+    .tl{position:relative;padding:18px 18px 18px 24px;margin-bottom:20px;border-radius:10px}
+    .tl .time{position:absolute;left:-120px;top:18px;color:var(--muted);font-size:13px}
+
+    /* FAQ grid */
+    .faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+
+    /* Footer */
+    footer{padding:40px 20px;color:var(--muted)}
+
+    /* Scroll animation helpers */
+    .reveal{opacity:0;transform:translateY(24px) scale(.995);transition:opacity .9s cubic-bezier(.2,.9,.3,1),transform .9s cubic-bezier(.2,.9,.3,1)}
+    .reveal.visible{opacity:1;transform:translateY(0) scale(1)}
+    .reveal-left{opacity:0;transform:translateX(-40px);transition:all .9s cubic-bezier(.2,.9,.3,1)}
+    .reveal-left.visible{opacity:1;transform:translateX(0)}
+    .reveal-3d{opacity:0;transform:translateZ(-80px) rotateX(8deg);transition:all .9s cubic-bezier(.2,.9,.3,1)}
+    .reveal-3d.visible{opacity:1;transform:translateZ(0) rotateX(0)}
+
+    /* micro interactions */
+    .mini:hover{transform:translateY(-8px) scale(1.02);transition:transform .45s}
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero-inner{grid-template-columns:1fr}
+      .split, .hero-card .grid{grid-template-columns:1fr}
+      nav{display:none}
+      .hero-card{height:360px}
+      h2{font-size:36px}
+    }
+
+    @media (max-width:520px){
+      h2{font-size:28px}
+      .card-3d{height:320px}
+      .logo{width:42px;height:42px}
+      .brand h1{font-size:14px}
+    }
+
+    /* subtle animated background shapes */
+    .bg-shape{position:fixed;z-index:0;opacity:.06;pointer-events:none}
+    .bg-shape.one{right:-120px;bottom:-80px;width:520px;height:520px;background:conic-gradient(from 120deg at 50% 50%, rgba(125,211,252,0.14), rgba(125,211,252,0.02));filter:blur(80px)}
+    .bg-shape.two{left:-140px;top:60px;width:420px;height:420px;background:conic-gradient(from 30deg at 50% 50%, rgba(125,211,252,0.12), rgba(125,211,252,0.02));filter:blur(60px)}
+
+    /* small accessibility / focus styles */
+    a:focus{outline:2px dashed rgba(125,211,252,0.2);outline-offset:3px}
+
+  </style>
+</head>
+<body>
+
+  <div class="bg-shape one"></div>
+  <div class="bg-shape two"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="logo">TG</div>
+        <div>
+          <h1>TaxGuide - from ozod</h1>
+          <p>Simple — Clear — Animated</p>
+        </div>
+      </div>
+      <nav aria-label="Main">
+        <a href="#why">Why Tax</a>
+        <a href="#types">Types</a>
+        <a href="#benefits">Benefits</a>
+        <a href="#how">How It Works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner container">
+        <div class="hero-left">
+          <span class="kicker reveal">Tax education • non-profit demo</span>
+          <h2 class="reveal-left">Everything you need to understand taxes — simple, visual, and clear.</h2>
+          <p class="lead reveal">TaxGuide is a presentation site about taxes: what they are, the types, benefits, and how they work. No clutter — just clear explanations with immersive animations to help learning stick.</p>
+
+          <div class="stat-grid reveal">
+            <div class="stat">
+              <b>4 core sections</b>
+              <span>Concepts, Types, Benefits, Process</span>
+            </div>
+            <div class="stat">
+              <b>Built with</b>
+              <span>HTML, CSS (all styles), JS</span>
+            </div>
+            <div class="stat">
+              <b>Animations</b>
+              <span>Scroll, parallax-like, 3D</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="hero-card hero-3d reveal-3d hero-card">
+          <div class="card-3d" id="card3d">
+            <div class="glow-ring"></div>
+            <div class="grid">
+              <div class="mini">
+                <h4>What is Tax?</h4>
+                <p>Money collected by governments to fund public services: roads, schools, healthcare, defence, and social programs.</p>
+              </div>
+              <div class="mini">
+                <h4>Who pays?</h4>
+                <p>Individuals and businesses — rates and rules vary by country and income types.</p>
+              </div>
+              <div class="mini">
+                <h4>Why it matters</h4>
+                <p>Taxes redistribute resources and finance infrastructure and services for citizens.</p>
+              </div>
+              <div class="mini">
+                <h4>Filing</h4>
+                <p>Most countries require annual or periodic reporting and payment; penalties apply for late payments.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="container split">
+        <div class="card reveal">
+          <h3>What are Taxes?</h3>
+          <p class="fi-desc">Taxes are compulsory contributions levied by governments on individuals and corporations. They fund public goods and services, influence economic behavior, and can be used to redistribute wealth.</p>
+
+          <div style="height:16px"></div>
+          <div class="fancy-list">
+            <div class="fancy-item">
+              <div class="dot">A</div>
+              <div>
+                <div class="fi-title">Public services</div>
+                <div class="fi-desc">Pay for schools, roads, emergency services, and social protection.</div>
+              </div>
+            </div>
+
+            <div class="fancy-item">
+              <div class="dot">B</div>
+              <div>
+                <div class="fi-title">Redistribution</div>
+                <div class="fi-desc">Progressive systems can move resources to lower-income groups.</div>
+              </div>
+            </div>
+
+            <div class="fancy-item">
+              <div class="dot">C</div>
+              <div>
+                <div class="fi-title">Regulation</div>
+                <div class="fi-desc">Taxes influence behavior: sin taxes, carbon taxes, VAT shape consumption.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <aside class="card reveal-left">
+          <h3>Quick Facts</h3>
+          <p class="fi-desc">Every country has different tax brackets, deadlines, and allowable deductions. Knowing basics reduces mistakes and penalties.</p>
+
+          <div style="height:16px"></div>
+          <ul style="list-style:none;display:grid;gap:8px">
+            <li class="fi-desc">✓ Keep records for 3–7 years depending on your country.</li>
+            <li class="fi-desc">✓ Use official forms and follow deadlines.</li>
+            <li class="fi-desc">✓ Seek advice for complex income sources.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="types">
+      <div class="container">
+        <div class="card reveal-3d">
+          <h3>Types of Taxes</h3>
+          <p class="fi-desc">Here are the most common categories you'll meet:</p>
+
+          <div style="height:14px"></div>
+          <div class="fancy-list">
+            <div class="card mini reveal">
+              <h4>Income Tax</h4>
+              <p class="fi-desc">Levied on wages, salaries, and other income. Often progressive (higher earners pay higher rates).</p>
+            </div>
+            <div class="card mini reveal">
+              <h4>Corporate Tax</h4>
+              <p class="fi-desc">Tax on company profits. Rates and bases vary widely across countries.</p>
+            </div>
+            <div class="card mini reveal">
+              <h4>VAT / Sales Tax</h4>
+              <p class="fi-desc">Consumption taxes added at point of sale. VAT is common internationally; sales tax used in some countries.</p>
+            </div>
+            <div class="card mini reveal">
+              <h4>Property Tax</h4>
+              <p class="fi-desc">Levied on property value—helps fund local services like schools and police.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits">
+      <div class="container split">
+        <div class="card reveal">
+          <h3>Benefits of Proper Taxation</h3>
+          <p class="fi-desc">When managed well, taxation leads to transparent funding of public goods and stability.</p>
+
+          <div style="height:12px"></div>
+          <ul style="list-style:none;display:grid;gap:12px">
+            <li class="fi-desc">• Public infrastructure and services</li>
+            <li class="fi-desc">• Social safety nets and pensions</li>
+            <li class="fi-desc">• Economic stability and investment in education</li>
+          </ul>
+        </div>
+
+        <aside class="card reveal-left">
+          <h3>Tax Benefits & Deductions</h3>
+          <p class="fi-desc">Deductions reduce taxable income, credits reduce tax due. Common examples:</p>
+          <div style="height:10px"></div>
+          <ul style="list-style:none;gap:8px;display:grid">
+            <li class="fi-desc">• Mortgage interest deduction (country dependent)</li>
+            <li class="fi-desc">• Business expenses for entrepreneurs</li>
+            <li class="fi-desc">• Charitable contributions</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="container card reveal-3d">
+        <h3>How Taxes Work — simplified timeline</h3>
+
+        <div class="timeline">
+          <div class="tl">
+            <div class="time">Step 1</div>
+            <h4>Income Earned</h4>
+            <p class="fi-desc">You receive wages, business profits, or investment returns. Some income may be pre-taxed (withholding).</p>
+          </div>
+
+          <div class="tl">
+            <div class="time">Step 2</div>
+            <h4>Record and Document</h4>
+            <p class="fi-desc">Keep pay slips, invoices, receipts, and records of deductions.</p>
+          </div>
+
+          <div class="tl">
+            <div class="time">Step 3</div>
+            <h4>Calculate</h4>
+            <p class="fi-desc">Use forms or software to compute taxable income, apply rates, and determine tax due.</p>
+          </div>
+
+          <div class="tl">
+            <div class="time">Step 4</div>
+            <h4>File & Pay</h4>
+            <p class="fi-desc">Submit required returns and pay taxes on time. Extensions may be available in some countries but interest/penalties can apply.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <h3>FAQ</h3>
+        <div class="faq-grid">
+          <div class="card reveal">
+            <h4>Do I always need to pay tax?</h4>
+            <p class="fi-desc">Depends on your income and country rules. Many low-income thresholds exempt small earners.</p>
+          </div>
+          <div class="card reveal">
+            <h4>Can I reduce my tax legally?</h4>
+            <p class="fi-desc">Yes — via allowable deductions, credits, retirement contributions, and legal planning. Avoid illegal evasion.</p>
+          </div>
+          <div class="card reveal">
+            <h4>What happens if I miss a deadline?</h4>
+            <p class="fi-desc">Penalties, interest, and possibly audits. Contact your tax authority as soon as possible.</p>
+          </div>
+          <div class="card reveal">
+            <h4>Where to learn more?</h4>
+            <p class="fi-desc">Official tax authority websites, certified accountants, and trusted educational sources are best starts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <div>
+        <strong>TaxGuide</strong>
+        <div style="font-size:13px;color:var(--muted);">A demo educational presentation about taxes — not legal advice.</div>
+      </div>
+      <div >this website created by qurbonovozodbe</div>
+      <div style="color:var(--muted);font-size:13px">© TaxGuide — design & animations by you</div>
+    </div>
+  </footer>
+
+  <script>
+    // Vanilla JS: triggers CSS reveal classes and small mouse-parallax for 3D card
+    (function(){
+      const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-3d');
+      const options = {root:null, rootMargin:'-10% 0px', threshold:0.12};
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){ e.target.classList.add('visible'); }
+        })
+      }, options);
+      revealEls.forEach(el=>io.observe(el));
+
+      // 3D mouse parallax
+      const card = document.getElementById('card3d');
+      if(card){
+        const wrap = card.parentElement;
+        wrap.addEventListener('mousemove', e=>{
+          const r = wrap.getBoundingClientRect();
+          const px = (e.clientX - r.left)/r.width - 0.5; // -0.5 .. 0.5
+          const py = (e.clientY - r.top)/r.height - 0.5;
+          const rx = py * -10; // rotateX
+          const ry = px * 18;  // rotateY
+          card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(10px)`;
+        });
+        wrap.addEventListener('mouseleave', ()=>{ card.style.transform='rotateX(0deg) rotateY(0deg)'; });
+      }
+
+      // subtle progressive reveal for lists
+      document.querySelectorAll('.fancy-list > *').forEach((el,i)=>{
+        el.style.transitionDelay = (i*80)+'ms';
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
